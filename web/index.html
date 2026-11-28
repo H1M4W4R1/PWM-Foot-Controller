@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <title>Grove PWM Configurator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <span class="signal-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div>
+          <h1>Grove PWM Configurator</h1>
+          <p>XIAO ESP32-C6 <span>·</span> D0 analog in <span>·</span> D8 PWM out</p>
+        </div>
+      </div>
+      <div class="connection" id="connection" data-state="offline">
+        <span class="indicator"></span><span id="connection-label">Connecting</span>
+      </div>
+    </header>
+
+    <section class="telemetry" aria-label="Live readings">
+      <div class="metric">
+        <span>Potentiometer</span>
+        <div><strong id="adc">—</strong> <small>/ 4095 ADC</small></div>
+        <meter id="adc-meter" min="0" max="4095" value="0" aria-label="ADC level"></meter>
+      </div>
+      <div class="metric">
+        <span>PWM duty cycle</span>
+        <div><strong id="duty">—</strong> <small>%</small></div>
+        <meter id="duty-meter" min="0" max="1000" value="0" aria-label="PWM duty cycle"></meter>
+      </div>
+      <div class="metric frequency">
+        <span>PWM frequency</span>
+        <div><strong id="frequency">—</strong> <small>Hz</small></div>
+        <span class="output-note" id="output-note"></span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel plot-panel" aria-labelledby="plot-title">
+        <header class="panel-header">
+          <div>
+            <h2 id="plot-title">PWM response curve</h2>
+            <p>Drag the points to map knob position to duty cycle.</p>
+          </div>
+          <button id="add-point" class="button" type="button" disabled>+ Add point</button>
+        </header>
+        <div class="chart">
+          <canvas id="plot" role="img" aria-describedby="plot-help" aria-label="Response curve showing PWM duty cycle by ADC reading"></canvas>
+          <div class="legend" id="plot-help">
+            <span><i class="legend-line"></i> Curve</span>
+            <span><i class="legend-zone"></i> Deadzones</span>
+            <span><i class="legend-knob"></i> Current knob position</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel controls" aria-label="Curve settings">
+        <div class="control-group">
+          <h2>Deadzones</h2>
+          <p>Outside these ADC limits, the output holds the nearest endpoint.</p>
+          <label for="low">Lower limit</label>
+          <div class="limit">
+            <input type="number" id="low" min="0" max="4095" step="1" disabled>
+            <button id="capture-low" class="button capture" type="button" disabled aria-label="Set lower limit from the current ADC reading">Use current</button>
+          </div>
+          <label for="high">Upper limit</label>
+          <div class="limit">
+            <input type="number" id="high" min="0" max="4095" step="1" disabled>
+            <button id="capture-high" class="button capture" type="button" disabled aria-label="Set upper limit from the current ADC reading">Use current</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="group-title" for="point-select">Control point</label>
+          <select id="point-select" disabled></select>
+          <div class="coordinates">
+            <div>
+              <label for="point-adc">ADC</label>
+              <input id="point-adc" type="number" min="0" max="4095" step="1" disabled>
+            </div>
+            <div>
+              <label for="point-duty">Duty (%)</label>
+              <input id="point-duty" type="number" min="0" max="100" step="0.1" disabled>
+            </div>
+          </div>
+          <button id="remove-point" class="text-button" type="button" disabled>Remove point</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="actions">
+      <p id="status" role="status">Loading curve…</p>
+      <div>
+        <button id="reload" class="button" type="button" disabled>Reload saved</button>
+        <button id="save" class="button primary" type="button" disabled>Save curve</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
